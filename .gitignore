@@ -1,0 +1,5 @@
+.claude/
+.devcontainer/
+build*/
+Testing/
+CMakeUserPresets.json

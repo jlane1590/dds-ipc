@@ -1,0 +1,10 @@
+@PACKAGE_INIT@
+
+# beams_ipc deliberately does NOT propagate Fast-DDS to consumers.
+# The implementation linkage is PRIVATE; only public C++20 headers are exposed.
+
+include(CMakeFindDependencyMacro)
+
+include("${CMAKE_CURRENT_LIST_DIR}/beams_ipcTargets.cmake")
+
+check_required_components(beams_ipc)
