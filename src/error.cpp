@@ -1,6 +1,6 @@
-#include "beams_ipc/error.h"
+#include "dds_ipc/error.h"
 
-namespace beams_ipc {
+namespace dds_ipc {
 
 std::string_view error_message(Error e) noexcept {
     switch (e) {
@@ -19,4 +19,4 @@ std::string_view error_message(Error e) noexcept {
     return "unknown error";
 }
 
-}  // namespace beams_ipc
+}  // namespace dds_ipc

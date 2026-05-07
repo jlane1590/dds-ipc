@@ -11,10 +11,10 @@
 #include <fastdds/dds/topic/Topic.hpp>
 #include <fastdds/dds/topic/TypeSupport.hpp>
 
-#include "beams_ipc/callback_group.h"
-#include "beams_ipc/participant.h"
+#include "dds_ipc/callback_group.h"
+#include "dds_ipc/participant.h"
 
-namespace beams_ipc {
+namespace dds_ipc {
 
 struct Participant::Impl {
     Impl();
@@ -66,4 +66,4 @@ private:
     CallbackGroup*                              default_group_{nullptr};
 };
 
-}  // namespace beams_ipc
+}  // namespace dds_ipc

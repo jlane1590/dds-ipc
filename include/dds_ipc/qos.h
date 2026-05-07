@@ -2,7 +2,7 @@
 
 #include <cstddef>
 
-namespace beams_ipc {
+namespace dds_ipc {
 
 enum class Reliability {
     BestEffort,
@@ -31,4 +31,4 @@ struct ServiceQos {
     std::size_t history_depth = 10;
 };
 
-}  // namespace beams_ipc
+}  // namespace dds_ipc

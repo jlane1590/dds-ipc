@@ -5,7 +5,7 @@
 // are constrained by the ``Serializable`` concept and cannot be forward
 // declared without including the full header.
 
-namespace beams_ipc {
+namespace dds_ipc {
 
 class Participant;
 class CallbackGroup;
@@ -14,4 +14,4 @@ class BasicPublisher;
 class BasicServiceClient;
 class BasicServiceServer;
 
-}  // namespace beams_ipc
+}  // namespace dds_ipc

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(beams_ipc
+project(dds_ipc
     VERSION 0.1.0
     DESCRIPTION "C++ IPC library backed by DDS; public API hides the DDS implementation"
     LANGUAGES CXX
@@ -21,12 +21,12 @@ include(CMakePackageConfigHelpers)
 
 # ---- Dependencies -----------------------------------------------------------
 # Fast-DDS is an implementation detail; it is linked PRIVATE so it never
-# propagates to consumers of beams_ipc.
+# propagates to consumers of dds_ipc.
 find_package(fastdds REQUIRED)
 find_package(fastcdr REQUIRED)
 
 # ---- Library ----------------------------------------------------------------
-add_library(beams_ipc
+add_library(dds_ipc
     src/error.cpp
     src/fastdds/callback_group.cpp
     src/fastdds/opaque_topic_type.cpp
@@ -38,9 +38,9 @@ add_library(beams_ipc
     src/fastdds/subscription.cpp
 )
 
-add_library(beams_ipc::beams_ipc ALIAS beams_ipc)
+add_library(dds_ipc::dds_ipc ALIAS dds_ipc)
 
-target_include_directories(beams_ipc
+target_include_directories(dds_ipc
     PUBLIC
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
         $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
@@ -49,16 +49,16 @@ target_include_directories(beams_ipc
         ${CMAKE_CURRENT_SOURCE_DIR}/src
 )
 
-target_compile_features(beams_ipc PUBLIC cxx_std_20)
+target_compile_features(dds_ipc PUBLIC cxx_std_20)
 
-target_compile_options(beams_ipc PRIVATE
+target_compile_options(dds_ipc PRIVATE
     -Wall -Wextra -Wpedantic -Wconversion -Wshadow
 )
 
 # Fast-DDS / Fast-CDR are PRIVATE: the abstraction boundary.
-target_link_libraries(beams_ipc PRIVATE fastdds fastcdr)
+target_link_libraries(dds_ipc PRIVATE fastdds fastcdr)
 
-set_target_properties(beams_ipc PROPERTIES
+set_target_properties(dds_ipc PROPERTIES
     VERSION   ${PROJECT_VERSION}
     SOVERSION ${PROJECT_VERSION_MAJOR}
     CXX_VISIBILITY_PRESET hidden
@@ -66,40 +66,40 @@ set_target_properties(beams_ipc PROPERTIES
 )
 
 # ---- Install ---------------------------------------------------------------
-install(TARGETS beams_ipc
-    EXPORT beams_ipcTargets
+install(TARGETS dds_ipc
+    EXPORT dds_ipcTargets
     LIBRARY  DESTINATION ${CMAKE_INSTALL_LIBDIR}
     ARCHIVE  DESTINATION ${CMAKE_INSTALL_LIBDIR}
     RUNTIME  DESTINATION ${CMAKE_INSTALL_BINDIR}
     INCLUDES DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
 )
 
-install(DIRECTORY include/beams_ipc
+install(DIRECTORY include/dds_ipc
     DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
 )
 
-install(EXPORT beams_ipcTargets
-    FILE beams_ipcTargets.cmake
-    NAMESPACE beams_ipc::
-    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/beams_ipc
+install(EXPORT dds_ipcTargets
+    FILE dds_ipcTargets.cmake
+    NAMESPACE dds_ipc::
+    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/dds_ipc
 )
 
 configure_package_config_file(
-    cmake/beams_ipcConfig.cmake.in
-    ${CMAKE_CURRENT_BINARY_DIR}/beams_ipcConfig.cmake
-    INSTALL_DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/beams_ipc
+    cmake/dds_ipcConfig.cmake.in
+    ${CMAKE_CURRENT_BINARY_DIR}/dds_ipcConfig.cmake
+    INSTALL_DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/dds_ipc
 )
 
 write_basic_package_version_file(
-    ${CMAKE_CURRENT_BINARY_DIR}/beams_ipcConfigVersion.cmake
+    ${CMAKE_CURRENT_BINARY_DIR}/dds_ipcConfigVersion.cmake
     VERSION ${PROJECT_VERSION}
     COMPATIBILITY SameMajorVersion
 )
 
 install(FILES
-    ${CMAKE_CURRENT_BINARY_DIR}/beams_ipcConfig.cmake
-    ${CMAKE_CURRENT_BINARY_DIR}/beams_ipcConfigVersion.cmake
-    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/beams_ipc
+    ${CMAKE_CURRENT_BINARY_DIR}/dds_ipcConfig.cmake
+    ${CMAKE_CURRENT_BINARY_DIR}/dds_ipcConfigVersion.cmake
+    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/dds_ipc
 )
 
 # ---- Tests / examples ------------------------------------------------------

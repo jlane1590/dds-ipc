@@ -12,10 +12,10 @@
 #include <fastdds/dds/subscriber/DataReaderListener.hpp>
 #include <fastdds/dds/topic/Topic.hpp>
 
-#include "beams_ipc/callback_group.h"
-#include "beams_ipc/service_server.h"
+#include "dds_ipc/callback_group.h"
+#include "dds_ipc/service_server.h"
 
-namespace beams_ipc {
+namespace dds_ipc {
 
 class ServiceServerRequestListener;
 
@@ -49,4 +49,4 @@ private:
     BasicServiceServer::Impl* owner_;
 };
 
-}  // namespace beams_ipc
+}  // namespace dds_ipc

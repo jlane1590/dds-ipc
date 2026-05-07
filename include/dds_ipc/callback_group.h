@@ -2,9 +2,9 @@
 
 #include <memory>
 
-#include "beams_ipc/error.h"
+#include "dds_ipc/error.h"
 
-namespace beams_ipc {
+namespace dds_ipc {
 
 class Participant;
 namespace detail { struct LibraryInternal; }
@@ -38,4 +38,4 @@ private:
     std::unique_ptr<Impl> impl_;
 };
 
-}  // namespace beams_ipc
+}  // namespace dds_ipc

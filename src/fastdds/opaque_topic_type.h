@@ -7,10 +7,10 @@
 #include <fastdds/dds/topic/TopicDataType.hpp>
 #include <fastdds/rtps/common/SerializedPayload.hpp>
 
-namespace beams_ipc {
+namespace dds_ipc {
 
 // Topic data type whose user-side representation is `std::vector<std::byte>`.
-// All beams_ipc topics share this type implementation; per-topic distinction
+// All dds_ipc topics share this type implementation; per-topic distinction
 // is by the registered name (set via set_name() to Serializer<T>::type_name()).
 //
 // Wire layout: 4-byte CDR representation header followed by the user payload
@@ -55,4 +55,4 @@ public:
     }
 };
 
-}  // namespace beams_ipc
+}  // namespace dds_ipc

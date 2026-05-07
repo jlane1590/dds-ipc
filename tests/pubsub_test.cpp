@@ -11,12 +11,12 @@
 
 #include <gtest/gtest.h>
 
-#include "beams_ipc/error.h"
-#include "beams_ipc/participant.h"
-#include "beams_ipc/publisher.h"
-#include "beams_ipc/qos.h"
-#include "beams_ipc/serializer.h"
-#include "beams_ipc/subscription.h"
+#include "dds_ipc/error.h"
+#include "dds_ipc/participant.h"
+#include "dds_ipc/publisher.h"
+#include "dds_ipc/qos.h"
+#include "dds_ipc/serializer.h"
+#include "dds_ipc/subscription.h"
 
 namespace {
 
@@ -27,7 +27,7 @@ struct Tick {
 
 }  // namespace
 
-namespace beams_ipc {
+namespace dds_ipc {
 
 template <>
 struct Serializer<Tick> {
@@ -46,18 +46,18 @@ struct Serializer<Tick> {
     }
 };
 
-}  // namespace beams_ipc
+}  // namespace dds_ipc
 
 namespace {
 
-std::unique_ptr<beams_ipc::Participant> make_local_participant(const std::string& name) {
-    beams_ipc::ParticipantConfig cfg;
-    cfg.transport        = beams_ipc::Transport::SharedMemory;
+std::unique_ptr<dds_ipc::Participant> make_local_participant(const std::string& name) {
+    dds_ipc::ParticipantConfig cfg;
+    cfg.transport        = dds_ipc::Transport::SharedMemory;
     cfg.domain_id        = 42;
     cfg.participant_name = name;
 
-    std::unique_ptr<beams_ipc::Participant> p;
-    EXPECT_EQ(beams_ipc::Participant::create(cfg, p), beams_ipc::Error::Ok);
+    std::unique_ptr<dds_ipc::Participant> p;
+    EXPECT_EQ(dds_ipc::Participant::create(cfg, p), dds_ipc::Error::Ok);
     return p;
 }
 
@@ -78,11 +78,11 @@ TEST(PubSubTest, RoundTripFifoOrder) {
     std::vector<Tick>      received;
     std::atomic<bool>      done{false};
 
-    beams_ipc::SubscriptionQos sqos;
-    sqos.reliability = beams_ipc::Reliability::Reliable;
+    dds_ipc::SubscriptionQos sqos;
+    sqos.reliability = dds_ipc::Reliability::Reliable;
     sqos.history_depth = static_cast<std::size_t>(kCount * 2);
 
-    std::unique_ptr<beams_ipc::Subscription> sub;
+    std::unique_ptr<dds_ipc::Subscription> sub;
     ASSERT_EQ(sub_p->create_subscription<Tick>(
                   kTopic, sqos, sub_p->default_group(),
                   [&](const Tick& t) {
@@ -94,21 +94,21 @@ TEST(PubSubTest, RoundTripFifoOrder) {
                       }
                   },
                   sub),
-              beams_ipc::Error::Ok);
+              dds_ipc::Error::Ok);
 
-    beams_ipc::PublisherQos pqos;
-    pqos.reliability = beams_ipc::Reliability::Reliable;
+    dds_ipc::PublisherQos pqos;
+    pqos.reliability = dds_ipc::Reliability::Reliable;
     pqos.history_depth = static_cast<std::size_t>(kCount * 2);
 
-    std::unique_ptr<beams_ipc::Publisher<Tick>> pub;
-    ASSERT_EQ(pub_p->create_publisher<Tick>(kTopic, pqos, pub), beams_ipc::Error::Ok);
+    std::unique_ptr<dds_ipc::Publisher<Tick>> pub;
+    ASSERT_EQ(pub_p->create_publisher<Tick>(kTopic, pqos, pub), dds_ipc::Error::Ok);
 
     // Allow discovery to complete.
     std::this_thread::sleep_for(500ms);
 
     for (std::size_t i = 0; i < kCount; ++i) {
         Tick t{static_cast<std::int64_t>(i), static_cast<double>(i) * 0.5};
-        ASSERT_EQ(pub->publish(t), beams_ipc::Error::Ok);
+        ASSERT_EQ(pub->publish(t), dds_ipc::Error::Ok);
     }
 
     {
@@ -133,20 +133,20 @@ TEST(PubSubTest, SeparateGroupsRunInParallel) {
     // Two subscriptions on different groups, each with a slow callback. If
     // they share a group they'd run serially (~400ms total). On separate
     // groups they should overlap and finish in ~200ms each.
-    beams_ipc::CallbackGroup* g_a = nullptr;
-    beams_ipc::CallbackGroup* g_b = nullptr;
-    ASSERT_EQ(p->create_callback_group(g_a), beams_ipc::Error::Ok);
-    ASSERT_EQ(p->create_callback_group(g_b), beams_ipc::Error::Ok);
+    dds_ipc::CallbackGroup* g_a = nullptr;
+    dds_ipc::CallbackGroup* g_b = nullptr;
+    ASSERT_EQ(p->create_callback_group(g_a), dds_ipc::Error::Ok);
+    ASSERT_EQ(p->create_callback_group(g_b), dds_ipc::Error::Ok);
 
     std::mutex mu;
     std::condition_variable cv;
     std::vector<std::chrono::steady_clock::time_point> a_starts, a_ends;
     std::vector<std::chrono::steady_clock::time_point> b_starts, b_ends;
 
-    auto make_sub = [&](beams_ipc::CallbackGroup* g, std::string_view topic,
+    auto make_sub = [&](dds_ipc::CallbackGroup* g, std::string_view topic,
                         auto& starts, auto& ends,
-                        std::unique_ptr<beams_ipc::Subscription>& out) {
-        beams_ipc::SubscriptionQos sqos;
+                        std::unique_ptr<dds_ipc::Subscription>& out) {
+        dds_ipc::SubscriptionQos sqos;
         return p->create_subscription<Tick>(
             topic, sqos, *g,
             [&, &starts = starts, &ends = ends](const Tick&) {
@@ -164,14 +164,14 @@ TEST(PubSubTest, SeparateGroupsRunInParallel) {
             out);
     };
 
-    std::unique_ptr<beams_ipc::Subscription> sub_a, sub_b;
-    ASSERT_EQ(make_sub(g_a, "tick/a", a_starts, a_ends, sub_a), beams_ipc::Error::Ok);
-    ASSERT_EQ(make_sub(g_b, "tick/b", b_starts, b_ends, sub_b), beams_ipc::Error::Ok);
+    std::unique_ptr<dds_ipc::Subscription> sub_a, sub_b;
+    ASSERT_EQ(make_sub(g_a, "tick/a", a_starts, a_ends, sub_a), dds_ipc::Error::Ok);
+    ASSERT_EQ(make_sub(g_b, "tick/b", b_starts, b_ends, sub_b), dds_ipc::Error::Ok);
 
-    beams_ipc::PublisherQos pqos;
-    std::unique_ptr<beams_ipc::Publisher<Tick>> pub_a, pub_b;
-    ASSERT_EQ(p->create_publisher<Tick>("tick/a", pqos, pub_a), beams_ipc::Error::Ok);
-    ASSERT_EQ(p->create_publisher<Tick>("tick/b", pqos, pub_b), beams_ipc::Error::Ok);
+    dds_ipc::PublisherQos pqos;
+    std::unique_ptr<dds_ipc::Publisher<Tick>> pub_a, pub_b;
+    ASSERT_EQ(p->create_publisher<Tick>("tick/a", pqos, pub_a), dds_ipc::Error::Ok);
+    ASSERT_EQ(p->create_publisher<Tick>("tick/b", pqos, pub_b), dds_ipc::Error::Ok);
 
     std::this_thread::sleep_for(500ms);
 
@@ -205,19 +205,19 @@ TEST(PubSubTest, TransientLocalLateJoinerReceivesHistory) {
     constexpr std::size_t kCount = 5;
     constexpr std::string_view kTopic = "test/transient_local";
 
-    beams_ipc::PublisherQos pqos;
-    pqos.reliability   = beams_ipc::Reliability::Reliable;
-    pqos.durability    = beams_ipc::Durability::TransientLocal;
+    dds_ipc::PublisherQos pqos;
+    pqos.reliability   = dds_ipc::Reliability::Reliable;
+    pqos.durability    = dds_ipc::Durability::TransientLocal;
     pqos.history_depth = 16;
 
-    std::unique_ptr<beams_ipc::Publisher<Tick>> pub;
-    ASSERT_EQ(pub_p->create_publisher<Tick>(kTopic, pqos, pub), beams_ipc::Error::Ok);
+    std::unique_ptr<dds_ipc::Publisher<Tick>> pub;
+    ASSERT_EQ(pub_p->create_publisher<Tick>(kTopic, pqos, pub), dds_ipc::Error::Ok);
 
     // Publish before any subscriber exists.
     for (std::size_t i = 0; i < kCount; ++i) {
         ASSERT_EQ(pub->publish(Tick{static_cast<std::int64_t>(i),
                                     static_cast<double>(i)}),
-                  beams_ipc::Error::Ok);
+                  dds_ipc::Error::Ok);
     }
     std::this_thread::sleep_for(200ms);
 
@@ -226,12 +226,12 @@ TEST(PubSubTest, TransientLocalLateJoinerReceivesHistory) {
     std::condition_variable cv;
     std::vector<Tick> received;
 
-    beams_ipc::SubscriptionQos sqos;
-    sqos.reliability   = beams_ipc::Reliability::Reliable;
-    sqos.durability    = beams_ipc::Durability::TransientLocal;
+    dds_ipc::SubscriptionQos sqos;
+    sqos.reliability   = dds_ipc::Reliability::Reliable;
+    sqos.durability    = dds_ipc::Durability::TransientLocal;
     sqos.history_depth = 16;
 
-    std::unique_ptr<beams_ipc::Subscription> sub;
+    std::unique_ptr<dds_ipc::Subscription> sub;
     ASSERT_EQ(sub_p->create_subscription<Tick>(
                   kTopic, sqos, sub_p->default_group(),
                   [&](const Tick& t) {
@@ -240,7 +240,7 @@ TEST(PubSubTest, TransientLocalLateJoinerReceivesHistory) {
                       if (received.size() == kCount) cv.notify_all();
                   },
                   sub),
-              beams_ipc::Error::Ok);
+              dds_ipc::Error::Ok);
 
     {
         std::unique_lock lk(mu);
@@ -263,29 +263,29 @@ TEST(PubSubTest, BestEffortQosRoundTrip) {
 
     std::atomic<int> received{0};
 
-    beams_ipc::SubscriptionQos sqos;
-    sqos.reliability = beams_ipc::Reliability::BestEffort;
-    sqos.durability  = beams_ipc::Durability::Volatile;
+    dds_ipc::SubscriptionQos sqos;
+    sqos.reliability = dds_ipc::Reliability::BestEffort;
+    sqos.durability  = dds_ipc::Durability::Volatile;
 
-    std::unique_ptr<beams_ipc::Subscription> sub;
+    std::unique_ptr<dds_ipc::Subscription> sub;
     ASSERT_EQ(sub_p->create_subscription<Tick>(
                   "test/best_effort", sqos, sub_p->default_group(),
                   [&](const Tick&) { received.fetch_add(1, std::memory_order_relaxed); },
                   sub),
-              beams_ipc::Error::Ok);
+              dds_ipc::Error::Ok);
 
-    beams_ipc::PublisherQos pqos;
-    pqos.reliability = beams_ipc::Reliability::BestEffort;
-    pqos.durability  = beams_ipc::Durability::Volatile;
+    dds_ipc::PublisherQos pqos;
+    pqos.reliability = dds_ipc::Reliability::BestEffort;
+    pqos.durability  = dds_ipc::Durability::Volatile;
 
-    std::unique_ptr<beams_ipc::Publisher<Tick>> pub;
+    std::unique_ptr<dds_ipc::Publisher<Tick>> pub;
     ASSERT_EQ(pub_p->create_publisher<Tick>("test/best_effort", pqos, pub),
-              beams_ipc::Error::Ok);
+              dds_ipc::Error::Ok);
 
     std::this_thread::sleep_for(500ms);
 
     constexpr int N = 10;
-    for (int i = 0; i < N; ++i) ASSERT_EQ(pub->publish(Tick{i, 0}), beams_ipc::Error::Ok);
+    for (int i = 0; i < N; ++i) ASSERT_EQ(pub->publish(Tick{i, 0}), dds_ipc::Error::Ok);
 
     // Best-effort: not guaranteed all delivered, but typically all arrive
     // over shared memory with no contention.

@@ -9,16 +9,16 @@
 #include <string_view>
 #include <utility>
 
-#include "beams_ipc/callback_group.h"
-#include "beams_ipc/error.h"
-#include "beams_ipc/publisher.h"
-#include "beams_ipc/qos.h"
-#include "beams_ipc/serializer.h"
-#include "beams_ipc/service_client.h"
-#include "beams_ipc/service_server.h"
-#include "beams_ipc/subscription.h"
+#include "dds_ipc/callback_group.h"
+#include "dds_ipc/error.h"
+#include "dds_ipc/publisher.h"
+#include "dds_ipc/qos.h"
+#include "dds_ipc/serializer.h"
+#include "dds_ipc/service_client.h"
+#include "dds_ipc/service_server.h"
+#include "dds_ipc/subscription.h"
 
-namespace beams_ipc {
+namespace dds_ipc {
 
 namespace detail { struct LibraryInternal; }
 
@@ -45,7 +45,7 @@ enum class Transport {
 struct ParticipantConfig {
     std::uint32_t domain_id        = 0;
     Transport     transport        = Transport::SharedMemory;
-    std::string   participant_name = "beams_ipc";
+    std::string   participant_name = "dds_ipc";
 };
 
 class Participant {
@@ -190,4 +190,4 @@ private:
     std::unique_ptr<Impl> impl_;
 };
 
-}  // namespace beams_ipc
+}  // namespace dds_ipc

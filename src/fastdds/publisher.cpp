@@ -4,9 +4,9 @@
 
 #include <fastdds/dds/publisher/Publisher.hpp>
 
-#include "beams_ipc/publisher.h"
+#include "dds_ipc/publisher.h"
 
-namespace beams_ipc {
+namespace dds_ipc {
 
 namespace dds = eprosima::fastdds::dds;
 
@@ -31,4 +31,4 @@ Error BasicPublisher::publish_bytes(std::span<const std::byte> bytes) {
     return rc == eprosima::fastdds::dds::RETCODE_OK ? Error::Ok : Error::TransportError;
 }
 
-}  // namespace beams_ipc
+}  // namespace dds_ipc

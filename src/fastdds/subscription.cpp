@@ -9,7 +9,7 @@
 
 #include "src/fastdds/callback_group_impl.h"
 
-namespace beams_ipc {
+namespace dds_ipc {
 
 namespace dds = eprosima::fastdds::dds;
 
@@ -61,4 +61,4 @@ Subscription::Impl::~Impl() {
 Subscription::Subscription() : impl_(std::make_shared<Impl>()) {}
 Subscription::~Subscription() = default;
 
-}  // namespace beams_ipc
+}  // namespace dds_ipc

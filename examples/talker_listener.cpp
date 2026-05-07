@@ -18,7 +18,7 @@
 //     rm -f /dev/shm/fastdds_* /dev/shm/sem.fastdds_*
 //
 // To avoid the SHM cleanup problem entirely in production, set
-// `cfg.transport = beams_ipc::Transport::UdpLocalhost`. UDP loopback has no
+// `cfg.transport = dds_ipc::Transport::UdpLocalhost`. UDP loopback has no
 // /dev/shm state at the cost of slightly higher latency than shared memory.
 
 #include <atomic>
@@ -37,12 +37,12 @@
 #include <thread>
 #include <vector>
 
-#include "beams_ipc/error.h"
-#include "beams_ipc/participant.h"
-#include "beams_ipc/publisher.h"
-#include "beams_ipc/qos.h"
-#include "beams_ipc/serializer.h"
-#include "beams_ipc/subscription.h"
+#include "dds_ipc/error.h"
+#include "dds_ipc/participant.h"
+#include "dds_ipc/publisher.h"
+#include "dds_ipc/qos.h"
+#include "dds_ipc/serializer.h"
+#include "dds_ipc/subscription.h"
 
 // ---------------------------------------------------------------------------
 // User-defined message type.
@@ -89,7 +89,7 @@ struct SensorReading {
 //   uint32  samples_count  ; double[samples_count] raw_samples
 // ---------------------------------------------------------------------------
 
-namespace beams_ipc {
+namespace dds_ipc {
 
 namespace {
 
@@ -183,7 +183,7 @@ struct Serializer<example::SensorReading> {
     }
 };
 
-}  // namespace beams_ipc
+}  // namespace dds_ipc
 
 // ---------------------------------------------------------------------------
 // Talker / listener.
@@ -247,22 +247,22 @@ example::SensorReading synthesize(std::int64_t i) {
 }
 
 int run_talker() {
-    beams_ipc::ParticipantConfig cfg;
+    dds_ipc::ParticipantConfig cfg;
     cfg.domain_id        = kDomainId;
-    cfg.transport        = beams_ipc::Transport::SharedMemory;
+    cfg.transport        = dds_ipc::Transport::SharedMemory;
     cfg.participant_name = "talker";
 
-    std::unique_ptr<beams_ipc::Participant> p;
-    if (auto e = beams_ipc::Participant::create(cfg, p); e != beams_ipc::Error::Ok) {
-        std::cerr << "create participant: " << beams_ipc::error_message(e) << "\n";
+    std::unique_ptr<dds_ipc::Participant> p;
+    if (auto e = dds_ipc::Participant::create(cfg, p); e != dds_ipc::Error::Ok) {
+        std::cerr << "create participant: " << dds_ipc::error_message(e) << "\n";
         return 1;
     }
 
-    std::unique_ptr<beams_ipc::Publisher<example::SensorReading>> pub;
-    beams_ipc::PublisherQos qos;
+    std::unique_ptr<dds_ipc::Publisher<example::SensorReading>> pub;
+    dds_ipc::PublisherQos qos;
     if (auto e = p->create_publisher<example::SensorReading>(kTopic, qos, pub);
-        e != beams_ipc::Error::Ok) {
-        std::cerr << "create publisher: " << beams_ipc::error_message(e) << "\n";
+        e != dds_ipc::Error::Ok) {
+        std::cerr << "create publisher: " << dds_ipc::error_message(e) << "\n";
         return 1;
     }
 
@@ -272,8 +272,8 @@ int run_talker() {
     std::int64_t i = 0;
     while (g_running) {
         auto r = synthesize(i++);
-        if (auto e = pub->publish(r); e != beams_ipc::Error::Ok) {
-            std::cerr << "talker: publish failed: " << beams_ipc::error_message(e) << "\n";
+        if (auto e = pub->publish(r); e != dds_ipc::Error::Ok) {
+            std::cerr << "talker: publish failed: " << dds_ipc::error_message(e) << "\n";
         } else {
             std::cout << "talker: sent " << r.label
                       << " (T=" << std::fixed << std::setprecision(2) << r.temperature_c
@@ -285,25 +285,25 @@ int run_talker() {
 }
 
 int run_listener() {
-    beams_ipc::ParticipantConfig cfg;
+    dds_ipc::ParticipantConfig cfg;
     cfg.domain_id        = kDomainId;
-    cfg.transport        = beams_ipc::Transport::SharedMemory;
+    cfg.transport        = dds_ipc::Transport::SharedMemory;
     cfg.participant_name = "listener";
 
-    std::unique_ptr<beams_ipc::Participant> p;
-    if (auto e = beams_ipc::Participant::create(cfg, p); e != beams_ipc::Error::Ok) {
-        std::cerr << "create participant: " << beams_ipc::error_message(e) << "\n";
+    std::unique_ptr<dds_ipc::Participant> p;
+    if (auto e = dds_ipc::Participant::create(cfg, p); e != dds_ipc::Error::Ok) {
+        std::cerr << "create participant: " << dds_ipc::error_message(e) << "\n";
         return 1;
     }
 
-    std::unique_ptr<beams_ipc::Subscription> sub;
-    beams_ipc::SubscriptionQos qos;
+    std::unique_ptr<dds_ipc::Subscription> sub;
+    dds_ipc::SubscriptionQos qos;
     auto rc = p->create_subscription<example::SensorReading>(
         kTopic, qos, p->default_group(),
         [](const example::SensorReading& r) { print_reading(r); },
         sub);
-    if (rc != beams_ipc::Error::Ok) {
-        std::cerr << "create subscription: " << beams_ipc::error_message(rc) << "\n";
+    if (rc != dds_ipc::Error::Ok) {
+        std::cerr << "create subscription: " << dds_ipc::error_message(rc) << "\n";
         return 1;
     }
 

@@ -4,7 +4,7 @@ from conan.tools.files import copy
 
 
 class BeamsIpcConan(ConanFile):
-    name = "beams_ipc"
+    name = "dds_ipc"
     version = "0.1.0"
     license = "MIT"
     description = "C++ IPC library with a DDS backend (Fast-DDS), public API hides the backend"
@@ -64,6 +64,6 @@ class BeamsIpcConan(ConanFile):
         cmake.install()
 
     def package_info(self):
-        self.cpp_info.libs = ["beams_ipc"]
-        self.cpp_info.set_property("cmake_file_name", "beams_ipc")
-        self.cpp_info.set_property("cmake_target_name", "beams_ipc::beams_ipc")
+        self.cpp_info.libs = ["dds_ipc"]
+        self.cpp_info.set_property("cmake_file_name", "dds_ipc")
+        self.cpp_info.set_property("cmake_target_name", "dds_ipc::dds_ipc")

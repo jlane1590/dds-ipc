@@ -9,9 +9,9 @@
 #include <string>
 #include <vector>
 
-#include "beams_ipc/error.h"
+#include "dds_ipc/error.h"
 
-namespace beams_ipc {
+namespace dds_ipc {
 
 // Wire framing shared by client and server.
 //
@@ -98,11 +98,11 @@ inline bool decode_reply(std::span<const std::byte>     wire,
 }
 
 inline std::string request_type_name(const std::string& user_type_name) {
-    return "beams_ipc::Req::" + user_type_name;
+    return "dds_ipc::Req::" + user_type_name;
 }
 
 inline std::string reply_type_name(const std::string& user_type_name) {
-    return "beams_ipc::Rep::" + user_type_name;
+    return "dds_ipc::Rep::" + user_type_name;
 }
 
 inline std::string request_topic_name(const std::string& service) {
@@ -113,4 +113,4 @@ inline std::string reply_topic_name(const std::string& service) {
     return service + "/Reply";
 }
 
-}  // namespace beams_ipc
+}  // namespace dds_ipc

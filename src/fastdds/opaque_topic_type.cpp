@@ -2,7 +2,7 @@
 
 #include <cstring>
 
-namespace beams_ipc {
+namespace dds_ipc {
 
 namespace dds = eprosima::fastdds::dds;
 namespace rtps = eprosima::fastdds::rtps;
@@ -90,4 +90,4 @@ bool OpaquePayloadType::compute_key(const void* const /*data*/,
     return false;  // keyless topics
 }
 
-}  // namespace beams_ipc
+}  // namespace dds_ipc

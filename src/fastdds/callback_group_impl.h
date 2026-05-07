@@ -8,9 +8,9 @@
 #include <thread>
 #include <utility>
 
-#include "beams_ipc/callback_group.h"
+#include "dds_ipc/callback_group.h"
 
-namespace beams_ipc {
+namespace dds_ipc {
 
 // Single dispatcher thread + FIFO closure queue. Drains until shutdown is
 // requested; destructor signals shutdown and joins.
@@ -40,4 +40,4 @@ private:
     std::thread                         worker_;
 };
 
-}  // namespace beams_ipc
+}  // namespace dds_ipc

@@ -23,7 +23,7 @@
 #include "src/fastdds/service_wire.h"
 #include "src/fastdds/subscription_impl.h"
 
-namespace beams_ipc {
+namespace dds_ipc {
 
 namespace dds = eprosima::fastdds::dds;
 namespace rtps = eprosima::fastdds::rtps;
@@ -340,4 +340,4 @@ Error Participant::create_basic_service_server(std::string_view service,
     return Error::Ok;
 }
 
-}  // namespace beams_ipc
+}  // namespace dds_ipc

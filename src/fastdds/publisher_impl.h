@@ -3,9 +3,9 @@
 #include <fastdds/dds/publisher/DataWriter.hpp>
 #include <fastdds/dds/topic/Topic.hpp>
 
-#include "beams_ipc/publisher.h"
+#include "dds_ipc/publisher.h"
 
-namespace beams_ipc {
+namespace dds_ipc {
 
 struct BasicPublisher::Impl {
     Impl() = default;
@@ -20,4 +20,4 @@ struct BasicPublisher::Impl {
     eprosima::fastdds::dds::DataWriter*        dds_writer{nullptr};
 };
 
-}  // namespace beams_ipc
+}  // namespace dds_ipc

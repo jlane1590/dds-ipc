@@ -2,14 +2,14 @@
 
 #include <memory>
 
-#include "beams_ipc/callback_group.h"
-#include "beams_ipc/participant.h"
-#include "beams_ipc/publisher.h"
-#include "beams_ipc/service_client.h"
-#include "beams_ipc/service_server.h"
-#include "beams_ipc/subscription.h"
+#include "dds_ipc/callback_group.h"
+#include "dds_ipc/participant.h"
+#include "dds_ipc/publisher.h"
+#include "dds_ipc/service_client.h"
+#include "dds_ipc/service_server.h"
+#include "dds_ipc/subscription.h"
 
-namespace beams_ipc::detail {
+namespace dds_ipc::detail {
 
 // Friend access struct used by the Fast-DDS bridge layer to construct
 // private-constructor public types and reach into private impl_ pointers.
@@ -48,4 +48,4 @@ struct LibraryInternal {
     static BasicServiceServer::Impl*  impl(BasicServiceServer& s)  noexcept { return s.impl_.get(); }
 };
 
-}  // namespace beams_ipc::detail
+}  // namespace dds_ipc::detail

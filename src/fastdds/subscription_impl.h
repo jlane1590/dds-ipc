@@ -12,10 +12,10 @@
 #include <fastdds/dds/subscriber/DataReaderListener.hpp>
 #include <fastdds/dds/topic/Topic.hpp>
 
-#include "beams_ipc/callback_group.h"
-#include "beams_ipc/subscription.h"
+#include "dds_ipc/callback_group.h"
+#include "dds_ipc/subscription.h"
 
-namespace beams_ipc {
+namespace dds_ipc {
 
 class SubscriptionListener;  // fwd
 
@@ -48,4 +48,4 @@ private:
     std::weak_ptr<Subscription::Impl> owner_;
 };
 
-}  // namespace beams_ipc
+}  // namespace dds_ipc

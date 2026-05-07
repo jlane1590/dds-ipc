@@ -2,7 +2,7 @@
 
 #include <string_view>
 
-namespace beams_ipc {
+namespace dds_ipc {
 
 enum class Error {
     Ok = 0,
@@ -22,4 +22,4 @@ enum class Error {
 
 [[nodiscard]] inline bool ok(Error e) noexcept { return e == Error::Ok; }
 
-}  // namespace beams_ipc
+}  // namespace dds_ipc

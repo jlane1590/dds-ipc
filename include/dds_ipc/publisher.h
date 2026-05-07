@@ -6,10 +6,10 @@
 #include <utility>
 #include <vector>
 
-#include "beams_ipc/error.h"
-#include "beams_ipc/serializer.h"
+#include "dds_ipc/error.h"
+#include "dds_ipc/serializer.h"
 
-namespace beams_ipc {
+namespace dds_ipc {
 
 namespace detail { struct LibraryInternal; }
 
@@ -56,4 +56,4 @@ private:
     std::unique_ptr<BasicPublisher> base_;
 };
 
-}  // namespace beams_ipc
+}  // namespace dds_ipc

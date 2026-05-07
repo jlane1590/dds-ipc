@@ -10,7 +10,7 @@
 #include "src/fastdds/callback_group_impl.h"
 #include "src/fastdds/service_wire.h"
 
-namespace beams_ipc {
+namespace dds_ipc {
 
 namespace dds = eprosima::fastdds::dds;
 
@@ -68,4 +68,4 @@ BasicServiceServer::Impl::~Impl() {
 BasicServiceServer::BasicServiceServer() : impl_(std::make_unique<Impl>()) {}
 BasicServiceServer::~BasicServiceServer() = default;
 
-}  // namespace beams_ipc
+}  // namespace dds_ipc

@@ -7,10 +7,10 @@
 #include <fastdds/dds/subscriber/SampleInfo.hpp>
 #include <fastdds/dds/subscriber/Subscriber.hpp>
 
-#include "beams_ipc/error.h"
+#include "dds_ipc/error.h"
 #include "src/fastdds/callback_group_impl.h"
 
-namespace beams_ipc {
+namespace dds_ipc {
 
 namespace dds = eprosima::fastdds::dds;
 
@@ -209,4 +209,4 @@ Error BasicServiceClient::call_async(std::span<const std::byte> request_bytes,
     return impl_->call_inline(request_bytes, timeout, std::move(inline_cb));
 }
 
-}  // namespace beams_ipc
+}  // namespace dds_ipc

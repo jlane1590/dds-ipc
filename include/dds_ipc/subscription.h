@@ -3,7 +3,7 @@
 #include <memory>
 #include <utility>
 
-namespace beams_ipc {
+namespace dds_ipc {
 
 namespace detail { struct LibraryInternal; }
 
@@ -30,4 +30,4 @@ private:
     std::shared_ptr<Impl> impl_;
 };
 
-}  // namespace beams_ipc
+}  // namespace dds_ipc

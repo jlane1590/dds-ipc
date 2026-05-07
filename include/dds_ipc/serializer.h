@@ -6,9 +6,9 @@
 #include <string_view>
 #include <vector>
 
-#include "beams_ipc/error.h"
+#include "dds_ipc/error.h"
 
-namespace beams_ipc {
+namespace dds_ipc {
 
 template <class T>
 struct Serializer;
@@ -24,4 +24,4 @@ concept Serializable =
         { Serializer<T>::deserialize(bytes, out_value) } -> std::same_as<Error>;
     };
 
-}  // namespace beams_ipc
+}  // namespace dds_ipc

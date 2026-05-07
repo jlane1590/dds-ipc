@@ -16,12 +16,12 @@
 #include <thread>
 #include <vector>
 
-#include "beams_ipc/error.h"
-#include "beams_ipc/participant.h"
-#include "beams_ipc/qos.h"
-#include "beams_ipc/serializer.h"
-#include "beams_ipc/service_client.h"
-#include "beams_ipc/service_server.h"
+#include "dds_ipc/error.h"
+#include "dds_ipc/participant.h"
+#include "dds_ipc/qos.h"
+#include "dds_ipc/serializer.h"
+#include "dds_ipc/service_client.h"
+#include "dds_ipc/service_server.h"
 
 namespace {
 
@@ -30,7 +30,7 @@ struct AddRep { std::int64_t sum; };
 
 }  // namespace
 
-namespace beams_ipc {
+namespace dds_ipc {
 
 template <>
 struct Serializer<AddReq> {
@@ -62,7 +62,7 @@ struct Serializer<AddRep> {
     }
 };
 
-}  // namespace beams_ipc
+}  // namespace dds_ipc
 
 namespace {
 
@@ -73,29 +73,29 @@ constexpr std::string_view kService  = "add_two_ints";
 constexpr std::uint32_t    kDomainId = 23;
 
 int run_server() {
-    beams_ipc::ParticipantConfig cfg;
+    dds_ipc::ParticipantConfig cfg;
     cfg.domain_id        = kDomainId;
-    cfg.transport        = beams_ipc::Transport::SharedMemory;
+    cfg.transport        = dds_ipc::Transport::SharedMemory;
     cfg.participant_name = "add_server";
 
-    std::unique_ptr<beams_ipc::Participant> p;
-    if (auto e = beams_ipc::Participant::create(cfg, p); e != beams_ipc::Error::Ok) {
-        std::cerr << "create participant: " << beams_ipc::error_message(e) << "\n";
+    std::unique_ptr<dds_ipc::Participant> p;
+    if (auto e = dds_ipc::Participant::create(cfg, p); e != dds_ipc::Error::Ok) {
+        std::cerr << "create participant: " << dds_ipc::error_message(e) << "\n";
         return 1;
     }
 
-    beams_ipc::ServiceQos qos;
-    std::unique_ptr<beams_ipc::ServiceServer<AddReq, AddRep>> server;
+    dds_ipc::ServiceQos qos;
+    std::unique_ptr<dds_ipc::ServiceServer<AddReq, AddRep>> server;
     auto e = p->create_server<AddReq, AddRep>(
         kService, qos, p->default_group(),
         [](const AddReq& req, AddRep& rep) {
             rep.sum = req.a + req.b;
             std::cout << "server: " << req.a << " + " << req.b << " = " << rep.sum << "\n";
-            return beams_ipc::Error::Ok;
+            return dds_ipc::Error::Ok;
         },
         server);
-    if (e != beams_ipc::Error::Ok) {
-        std::cerr << "create server: " << beams_ipc::error_message(e) << "\n";
+    if (e != dds_ipc::Error::Ok) {
+        std::cerr << "create server: " << dds_ipc::error_message(e) << "\n";
         return 1;
     }
 
@@ -105,22 +105,22 @@ int run_server() {
 }
 
 int run_client(std::int64_t a, std::int64_t b) {
-    beams_ipc::ParticipantConfig cfg;
+    dds_ipc::ParticipantConfig cfg;
     cfg.domain_id        = kDomainId;
-    cfg.transport        = beams_ipc::Transport::SharedMemory;
+    cfg.transport        = dds_ipc::Transport::SharedMemory;
     cfg.participant_name = "add_client";
 
-    std::unique_ptr<beams_ipc::Participant> p;
-    if (auto e = beams_ipc::Participant::create(cfg, p); e != beams_ipc::Error::Ok) {
-        std::cerr << "create participant: " << beams_ipc::error_message(e) << "\n";
+    std::unique_ptr<dds_ipc::Participant> p;
+    if (auto e = dds_ipc::Participant::create(cfg, p); e != dds_ipc::Error::Ok) {
+        std::cerr << "create participant: " << dds_ipc::error_message(e) << "\n";
         return 1;
     }
 
-    beams_ipc::ServiceQos qos;
-    std::unique_ptr<beams_ipc::ServiceClient<AddReq, AddRep>> client;
+    dds_ipc::ServiceQos qos;
+    std::unique_ptr<dds_ipc::ServiceClient<AddReq, AddRep>> client;
     auto ce = p->create_client<AddReq, AddRep>(kService, qos, p->default_group(), client);
-    if (ce != beams_ipc::Error::Ok) {
-        std::cerr << "create client: " << beams_ipc::error_message(ce) << "\n";
+    if (ce != dds_ipc::Error::Ok) {
+        std::cerr << "create client: " << dds_ipc::error_message(ce) << "\n";
         return 1;
     }
 
@@ -129,8 +129,8 @@ int run_client(std::int64_t a, std::int64_t b) {
 
     AddRep rep{};
     auto re = client->call(AddReq{a, b}, std::chrono::seconds(2), rep);
-    if (re != beams_ipc::Error::Ok) {
-        std::cerr << "call: " << beams_ipc::error_message(re) << "\n";
+    if (re != dds_ipc::Error::Ok) {
+        std::cerr << "call: " << dds_ipc::error_message(re) << "\n";
         return 1;
     }
     std::cout << a << " + " << b << " = " << rep.sum << "\n";

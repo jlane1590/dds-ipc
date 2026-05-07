@@ -2,7 +2,7 @@
 
 #include <cstdint>
 
-namespace beams_ipc {
+namespace dds_ipc {
 
 namespace dds = eprosima::fastdds::dds;
 
@@ -44,4 +44,4 @@ dds::DataReaderQos to_dds_qos(const SubscriptionQos& q) {
     return out;
 }
 
-}  // namespace beams_ipc
+}  // namespace dds_ipc

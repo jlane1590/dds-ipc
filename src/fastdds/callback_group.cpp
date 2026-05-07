@@ -1,6 +1,6 @@
 #include "src/fastdds/callback_group_impl.h"
 
-namespace beams_ipc {
+namespace dds_ipc {
 
 CallbackGroup::Impl::Impl() {
     worker_ = std::thread([this] { run_loop(); });
@@ -55,4 +55,4 @@ void CallbackGroup::Impl::run_loop() {
 CallbackGroup::CallbackGroup() : impl_(std::make_unique<Impl>()) {}
 CallbackGroup::~CallbackGroup() = default;
 
-}  // namespace beams_ipc
+}  // namespace dds_ipc
